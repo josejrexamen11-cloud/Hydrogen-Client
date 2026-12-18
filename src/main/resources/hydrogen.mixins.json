@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.hydrogen.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["SplashOverlayMixin", "MouseHandlerMixin"],
+  "client": ["SplashOverlayMixin"],
   "injectors": { "defaultRequire": 1 }
 }
