@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "hydrogen",
+  "version": "${version}",
+  "name": "Hydrogen Client",
+  "description": "A lightweight PvP client with a custom menu and editable HUD.",
+  "authors": ["Hydrogen Team"],
+  "license": "GPL-3.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.hydrogen.client.HydrogenClient"],
+    "modmenu": ["com.hydrogen.client.HydrogenModMenu"]
+  },
+  "mixins": ["hydrogen.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
