@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.LinkedHashMap;
@@ -17,25 +18,74 @@ import java.util.Map;
 public final class HydrogenClient implements ClientModInitializer {
     public static final String MOD_ID = "hydrogen";
     public static final Map<String, Boolean> MODULES = new LinkedHashMap<>();
-    public static int hudX = 8, hudY = 8;
-    private static KeyMapping menuKey;
+    public static int hudX = 10, hudY = 10, hudScale = 100;
+    public static boolean hudEditing = false;
+    private static KeyMapping menuKey, zoomKey;
+    private static double savedGamma = 1.0;
+    private static boolean gammaCaptured;
 
     @Override
     public void onInitializeClient() {
-        for (String name : new String[]{"FPS", "CPS", "Ping", "Keystrokes", "Armor HUD", "Potion HUD", "Coordinates", "ToggleSprint", "ToggleSneak", "Zoom", "Fullbright"}) MODULES.put(name, false);
         MODULES.put("FPS", true);
+        MODULES.put("CPS", true);
+        MODULES.put("Ping", true);
+        MODULES.put("Keystrokes", true);
+        MODULES.put("Armor HUD", true);
+        MODULES.put("Potion HUD", true);
         MODULES.put("Coordinates", true);
+        MODULES.put("ToggleSprint", false);
+        MODULES.put("ToggleSneak", false);
+        MODULES.put("Zoom", false);
+        MODULES.put("Fullbright", false);
+        MODULES.put("Totem Counter", true);
+
+        HydrogenConfig.load();
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.hydrogen.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KeyMapping.Category.MISC));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.hydrogen.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, KeyMapping.Category.MISC));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
-                if (client.screen instanceof HydrogenScreen) client.setScreen(null);
-                else client.setScreen(new HydrogenScreen());
+                if (client.screen instanceof HydrogenScreen) {
+                    hudEditing = false;
+                    client.setScreen(null);
+                } else {
+                    hudEditing = false;
+                    client.setScreen(new HydrogenScreen());
+                }
             }
-            if (client.player != null && MODULES.getOrDefault("Fullbright", false)) client.options.gamma().set(16.0);
+            Player player = client.player;
+            if (player != null) {
+                if (enabled("ToggleSprint") && player.isSprinting() == false && player.getFoodData().getFoodLevel() > 6) player.setSprinting(true);
+                if (enabled("ToggleSneak")) player.setShiftKeyDown(true);
+                if (enabled("Fullbright")) {
+                    if (!gammaCaptured) {
+                        savedGamma = client.options.gamma().get();
+                        gammaCaptured = true;
+                    }
+                    client.options.gamma().set(16.0);
+                } else if (gammaCaptured) {
+                    client.options.gamma().set(savedGamma);
+                    gammaCaptured = false;
+                }
+            } else if (gammaCaptured) {
+                client.options.gamma().set(savedGamma);
+                gammaCaptured = false;
+            }
+
+            boolean zoom = zoomKey.isDown() && enabled("Zoom");
+            if (zoom) client.options.fov().set(30);
+            else if (client.options.fov().get() == 30) client.options.fov().set(70);
         });
-        HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Identifier.fromNamespaceAndPath(MOD_ID, "client_hud"), HydrogenHud::render);
+
+        HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR,
+                Identifier.fromNamespaceAndPath(MOD_ID, "client_hud"), HydrogenHud::render);
     }
 
-    public static void toggle(String name) { MODULES.computeIfPresent(name, (key, value) -> !value); }
+    public static boolean enabled(String name) { return MODULES.getOrDefault(name, false); }
+    public static void toggle(String name) {
+        MODULES.computeIfPresent(name, (key, value) -> !value);
+        HydrogenConfig.save();
+    }
 }
