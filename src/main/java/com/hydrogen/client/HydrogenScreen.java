@@ -1,6 +1,7 @@
 package com.hydrogen.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -75,7 +76,9 @@ public final class HydrogenScreen extends Screen {
         g.drawCenteredString(font, text, x + 39, y + 7, 0xFFEAF2F7);
     }
 
-    @Override public boolean mouseClicked(double mx, double my, int button) {
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x(), my = event.y();
+        int button = event.button();
         int pw = Math.min(520, width - 24), ph = Math.min(330, height - 24);
         int left = (width - pw) / 2, top = (height - ph) / 2;
         if (button == 0 && mx >= left + 10 && mx <= left + 102) {
@@ -100,19 +103,20 @@ public final class HydrogenScreen extends Screen {
                 HydrogenConfig.save(); return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubleClick);
     }
-    @Override public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        double mx = event.x(), my = event.y();
         if (draggingHud && page == Page.HUD) {
             HydrogenClient.hudX = Math.max(0, ((int) mx - dragOffsetX) * 3);
             HydrogenClient.hudY = Math.max(0, ((int) my - dragOffsetY) * 3);
             return true;
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return super.mouseDragged(event, dx, dy);
     }
-    @Override public boolean mouseReleased(double mx, double my, int button) {
+    @Override public boolean mouseReleased(MouseButtonEvent event) {
         if (draggingHud) { draggingHud = false; HydrogenConfig.save(); return true; }
-        return super.mouseReleased(mx, my, button);
+        return super.mouseReleased(event);
     }
     @Override public void onClose() { HydrogenClient.hudEditing = false; HydrogenConfig.save(); super.onClose(); }
     @Override public boolean isPauseScreen() { return false; }
