@@ -37,14 +37,14 @@ public final class HydrogenHud {
     static void draw(GuiGraphics graphics, Minecraft mc, List<String> lines, int x, int y, int scale) {
         if (lines.isEmpty()) return;
         float factor = Math.max(0.6f, Math.min(1.6f, scale / 100.0f));
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0);
-        graphics.pose().scale(factor, factor, 1);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate((float) x, (float) y);
+        graphics.pose().scale(factor, factor);
         int width = 0;
         for (String line : lines) width = Math.max(width, mc.font.width(line));
         graphics.fill(-5, -5, width + 8, lines.size() * 12 + 4, 0xD90A1019);
         graphics.fill(-5, -5, -2, lines.size() * 12 + 4, 0xFF36C5F0);
         for (int i = 0; i < lines.size(); i++) graphics.drawString(mc.font, lines.get(i), 2, i * 12, 0xFFF2F7FA, true);
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 }
