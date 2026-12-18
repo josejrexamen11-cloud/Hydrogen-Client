@@ -25,6 +25,7 @@ public final class HydrogenClient implements ClientModInitializer {
     private static boolean gammaCaptured;
     private static int clickCount, cps;
     private static long cpsWindow;
+    private static boolean leftMouseWasDown;
     public static void recordClick() { clickCount++; }
     public static int getCps() { return cps; }
 
@@ -59,6 +60,11 @@ public final class HydrogenClient implements ClientModInitializer {
                     client.setScreen(new HydrogenScreen());
                 }
             }
+            long windowHandle = client.getWindow().handle();
+            boolean leftMouseDown = GLFW.glfwGetMouseButton(windowHandle, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+            if (leftMouseDown && !leftMouseWasDown) recordClick();
+            leftMouseWasDown = leftMouseDown;
+
             long now = System.currentTimeMillis();
             if (now - cpsWindow >= 1000) {
                 cps = clickCount;
