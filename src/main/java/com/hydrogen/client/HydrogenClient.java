@@ -22,7 +22,11 @@ public final class HydrogenClient implements ClientModInitializer {
     public static boolean hudEditing = false;
     private static KeyMapping menuKey, zoomKey;
     private static double savedGamma = 1.0;
-    private static boolean gammaCaptured;\n    private static int clickCount, cps;\n    private static long cpsWindow;\n    public static void recordClick() { clickCount++; }\n    public static int getCps() { return cps; }
+    private static boolean gammaCaptured;
+    private static int clickCount, cps;
+    private static long cpsWindow;
+    public static void recordClick() { clickCount++; }
+    public static int getCps() { return cps; }
 
     @Override
     public void onInitializeClient() {
@@ -55,7 +59,13 @@ public final class HydrogenClient implements ClientModInitializer {
                     client.setScreen(new HydrogenScreen());
                 }
             }
-            long now = System.currentTimeMillis();\n            if (now - cpsWindow >= 1000) { cps = clickCount; clickCount = 0; cpsWindow = now; }\n            Player player = client.player;
+            long now = System.currentTimeMillis();
+            if (now - cpsWindow >= 1000) {
+                cps = clickCount;
+                clickCount = 0;
+                cpsWindow = now;
+            }
+            Player player = client.player;
             if (player != null) {
                 if (enabled("ToggleSprint") && player.isSprinting() == false && player.getFoodData().getFoodLevel() > 6) player.setSprinting(true);
                 if (enabled("ToggleSneak")) player.setShiftKeyDown(true);
